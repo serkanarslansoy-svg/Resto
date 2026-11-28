@@ -681,6 +681,15 @@ function load() { try { const j = JSON.parse(lsGet(KEY)); if (j && j.v === 8) re
 const STORAGE_OK = (() => { try { localStorage.setItem("resto.t", "1"); localStorage.removeItem("resto.t"); return true; } catch (e) { return false; } })();
 function save() { if (!STORAGE_OK) return true; const ok = lsSet(KEY, JSON.stringify(S)); if (!ok) setTimeout(() => toast(L("Memoria del browser piena: usa meno foto", "Browser storage full — use fewer photos", "Tarayıcı depolaması dolu — daha az fotoğraf kullanın")), 0); return ok; }
 S = load() || seed();
+/* Catalogue fields always come from SEED_MENU, so a new poster, exploded view,
+   ingredient list or description shows up without bumping the data version.
+   Prices, availability and dishes created in admin stay as saved. */
+(function syncCatalogue() {
+  const keys = ["poster", "explode", "ing", "d", "bottle", "opt", "algTbd"];
+  S.menu.forEach(m => { const sd = SEED_MENU.find(x => x.id === m.id); if (!sd) return;
+    keys.forEach(k => { if (sd[k] !== undefined && !(k === "d" && m.dEdited)) m[k] = sd[k]; }); });
+  SEED_MENU.forEach(sd => { if (!S.menu.some(m => m.id === sd.id)) S.menu.push({ ...sd, avail: true }); });
+})();
 window.addEventListener("storage", e => { if (e.key === KEY) { const n = load(); if (n) { S = n; render(); } } });
 
 /* ---------------- derived ---------------- */
@@ -1336,7 +1345,7 @@ Object.assign(A, {
   splitN: v => { const [t, d] = v.split("|"); const sp = splitState(t); sp.parts = Math.max(2, Math.min(12, sp.parts + +d)); sp.paid = []; commit(); },
   payShare: v => { const [t, k] = v.split("|"); const sp = splitState(t); sp.paid = sp.paid.includes(k) ? sp.paid.filter(x => x !== k) : [...sp.paid, k]; commit(); }
 });
-function keepEd() { const d = ui.sheet.d; if (!$("#ed-name")) return; d.name = val("ed-name"); d.price = parseFloat(val("ed-price").replace(",", ".")) || 0; if ($("#ed-bottle")) { d.bottle = parseFloat(val("ed-bottle").replace(",", ".")) || 0; if (d.bottle) d.opt = "vino"; else { delete d.bottle; if (d.opt === "vino") delete d.opt; } } d.cat = val("ed-cat"); d.st = val("ed-st"); d.d = [val("ed-d0"), val("ed-d1"), val("ed-d2")]; }
+function keepEd() { const d = ui.sheet.d; if (!$("#ed-name")) return; d.name = val("ed-name"); d.price = parseFloat(val("ed-price").replace(",", ".")) || 0; if ($("#ed-bottle")) { d.bottle = parseFloat(val("ed-bottle").replace(",", ".")) || 0; if (d.bottle) d.opt = "vino"; else { delete d.bottle; if (d.opt === "vino") delete d.opt; } } d.cat = val("ed-cat"); d.st = val("ed-st"); const nd = [val("ed-d0"), val("ed-d1"), val("ed-d2")]; if (JSON.stringify(nd) !== JSON.stringify(d.d)) d.dEdited = true; d.d = nd; }
 
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-a],[data-go],a[href^='#/']");

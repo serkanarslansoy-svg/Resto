@@ -4,6 +4,8 @@ Restoranlar için QR ile masadan sipariş, salon, mutfak ekranı (KDS), restoran
 
 > Bu bir tasarım demosudur, gerçek uygulama değildir. Sunucu yok; tüm veri tarayıcının `localStorage` alanında tutulur ve aynı tarayıcıdaki sekmeler arasında anlık paylaşılır.
 
+> Claude oturumları için proje hafızası: `CLAUDE.md`.
+
 ## Çalıştırma
 
 Her kullanıcı tipinin **ayrı bir sayfası** var. Her sayfa yalnızca kendi ekranlarını içerir ve tek başına çalışır (yazı tipleri, ikonlar ve gereken resimler dosyanın içinde):
@@ -82,6 +84,7 @@ node tests/e2e4.js "$PWD" /tmp/shots <png-klasörü>
 node tests/e2e5.js "$PWD" /tmp/shots
 node tests/e2e6.js "$PWD" /tmp/shots
 node tests/e2e7.js "$PWD" /tmp/shots   # telefon görüntüleyicisi gibi korumalı çerçevede
+node tests/e2e8.js "$PWD"              # eski kayıtlı veri yeni afişlerle güncelleniyor mu
 ```
 
 `e2e4.js` için klasörde `dish.png` ve `logo.png` bulunmalıdır. Her test sorunsuz geçince `OK` yazar.
