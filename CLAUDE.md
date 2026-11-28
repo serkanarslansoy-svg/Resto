@@ -6,6 +6,25 @@ Son güncelleme: 2026-11-28
 
 ---
 
+## 0. Yeni oturum / yeni hesap: önce bunu yap
+
+Bu proje birden fazla Claude hesabıyla, sohbet geçmişi olmadan devam ediyor. Kullanıcıya "proje nedir, nerede kalmıştık" diye **sorma**; her şey bu dosyada.
+
+1. Repo yoksa ekle ve klonla: `add_repo` (owner `serkanarslansoy-svg`, repo `Resto`, access `push`) → `git clone https://github.com/serkanarslansoy-svg/resto /home/user/resto`.
+2. Bu dosyayı baştan sona oku. Sonra `git log --oneline | head -20` ile son işlere bak.
+3. Ortamı doğrula (1–2 dk):
+   ```bash
+   cd /home/user/resto
+   python3 -c "import PIL" || pip install pillow
+   python3 tools/build.py >/dev/null && git status --short   # temiz olmalı (build çıktısı commit'tekiyle aynı)
+   node tests/e2e6.js $PWD /tmp && node tests/e2e8.js $PWD     # ikisi de OK
+   ```
+4. Kullanıcıya kısa bir Türkçe cümleyle hazır olduğunu söyle ve isteğine geç. Yeni karar veya tercih çıkarsa bu dosyayı güncelle (§2, §9, §12) ve commit + push et.
+
+**Altın kurallar:** Türkçe ve kısa yaz · sadece `src/app.html`'i düzenle, sonra build · her işin sonunda `main` + `gh-pages` push ve canlı kontrol · tahminleri "örnek/tahmini" diye belirt · §2'deki kararları yeniden tartışma · §9'daki bırakılmış konulara kendiliğinden dokunma.
+
+---
+
 ## 1. Kullanıcı ve çalışma şekli
 
 - **Dil:** Kullanıcıyla **Türkçe** konuş. Kısa, net yaz; teknik jargonu azalt. Kullanıcı yazılımcı değil; restoran işletmesi bakış açısıyla bakıyor.
@@ -144,10 +163,10 @@ Playwright kurulu (Chromium hazır; `playwright install` çalıştırma). Hepsi 
 ```bash
 O=/tmp/shots; mkdir -p $O
 for t in e2e e2e2 e2e3 e2e5 e2e6 e2e7 e2e8; do echo "$t: $(node tests/$t.js $PWD $O 2>&1 | tail -1)"; done
-node tests/e2e4.js $PWD $O <klasör-içinde dish.png ve logo.png>
+node tests/e2e4.js $PWD $O $PWD/tests/fixtures
 ```
 - Beklenen: her biri `OK`. **`e2e.js` son satırda `INFO it title: Benvenuti` yazar, bu da başarı demek.**
-- `e2e4.js` için test resmi üret: `python3 -c "from PIL import Image; Image.new('RGB',(900,600),(180,120,60)).save('/tmp/img/dish.png'); Image.new('RGB',(300,300),(40,60,90)).save('/tmp/img/logo.png')"` (önce `mkdir -p /tmp/img`).
+- `e2e4.js` için test resimleri `tests/fixtures/` içinde (dish.png, logo.png).
 - Kapsam: e2e = sipariş→mutfak→garson→hesap→rezervasyon · e2e2 = girişler, garson siparişi, hesap bölme · e2e3 = KDS ses/senkron, raporlar · e2e4 = marka, fotoğraf yükleme, kat planı, tablet · e2e5 = menü akordeonu, büyütme penceresi, patlatılmış görünüm · e2e6 = internetsiz derleme, sayfa ayrımı, eksik ikon · e2e7 = telefon görüntüleyicisi gibi korumalı çerçeve · e2e8 = eski kayıtlı verinin yeni afişlerle güncellenmesi.
 - Menü değiştikçe sayı kontrolleri değişebilir (örn. e2e5'te "secondi rows", patlatılmış görsel sayısı). Testi gerçeğe göre güncelle, testi atlama.
 - Ekran görüntüsü almak gerekirse Playwright ile `deviceScaleFactor: 2`, 390×844 kullan; kullanıcıya `SendUserFile` ile gönder.
@@ -188,3 +207,22 @@ Daha önce düzeltilenler: tagliata "Bocce→Bacche di ginepro", milanese "Patat
 - `rm` ile değişken genişletmeli silme (`rm $X/*`) güvenlik kontrolüne takılır; mutlak yol kullan.
 - GitHub işlemleri `git` (push/pull) ve GitHub MCP araçlarıyla; `gh` CLI yok.
 - Google Stitch'e erişim yok ve gerekmiyor.
+
+## 12. Proje geçmişi (kronolojik)
+
+Kullanıcının istekleri ve sonuçları; yeni oturum ne yapıldığını buradan görür. Yeni önemli adımları sona ekle.
+
+1. **Stitch tasarım incelemesi.** Kullanıcı Google Stitch'teki "RESTO Hospitality SaaS Platform" projesini (ID 10106627068251065279) incelettirmek istedi. Stitch MCP/API erişimi olmadı; kullanıcı ZIP dışa aktarmasını yükledi. 12 ekranın hepsi müşteri tarafıydı (Locanda San Frediano, Masa 08); restoran yönetimi, mutfak ve SaaS ekranı yoktu. Bulgular: renk token'ları ile açıklama çelişkisi, karışık fiyat formatı, ekranlar arası veri tutarsızlıkları. → `docs/design-review.md`.
+2. **Palatino'ya uyarlama.** Kullanıcı Google Maps linki verdi (Palatino, Via IV Marzo 9, Torino); "eksikleri tamamla, HTML olsun, app gibi açılsın". Restoran bilgileri italia.it/Sluurpy'den alındı; misafir, salon, mutfak, yönetim, SaaS uygulamaları tek HTML prototipte yapıldı.
+3. **Tema kararı: fildişi.** → `docs/DESIGN-ivory.md`.
+4. **Ek özellikler:** garsonun sipariş girmesi + servis sırası ("marcia"), hesap bölme (tek / eşit / herkes kendi), PIN ve e-posta girişleri + 2FA, KDS sesli uyarı ve istasyon senkronu, raporlar + CSV, marka ayarları, yemek fotoğrafı yükleme, sürükle-bırak kat planı, tablet salon görünümü.
+5. **GitHub'a taşındı** (`serkanarslansoy-svg/Resto`); Stitch bağlantısı kullanıcı kararıyla bırakıldı.
+6. **Afişler ve patlatılmış görseller** eklenmeye başlandı; kullanıcı "kırpma, olduğu gibi koy" dedi. İki görseldeki yazım hatası ve Agnolotti afişindeki silik yazı istek üzerine görüntü işlemeyle düzeltildi.
+7. **Telefonda iç içe görünme** sorunu: ikon fontu/resimler yüklenmiyordu → ikonlar SVG, yazı tipleri ve resimler HTML'e gömüldü (tek dosya çalışır). Açılış sadece misafir akışı yapıldı.
+8. **Her kullanıcıya ayrı sayfa:** guest/staff/kitchen/admin/platform.html; misafir sayfasında personel kodu yok.
+9. **Telefon görüntüleyicisinde boş sayfa** ("Script error") düzeltildi: korumalı çerçevede `history` kullanılamıyordu → bellek içi yönlendirme.
+10. **GitHub Pages yayını** açıldı (`gh-pages` dalı).
+11. **Menü düzeni:** şefin önerileri kaldırıldı, kapanır başlıklar, küçük resim → büyütme penceresi (içindekiler + tahmini kalori). Şaraplara kadeh + şişe fiyatı.
+12. **Tüm 31 ürünün afişi tamamlandı.** Resimlerin dışarı alınması önerildi, kullanıcı reddetti ("kalsın").
+13. **2026-11-28:** Bu CLAUDE.md yazıldı (kullanıcının Claude hesabı değişecek). Eski kayıtlı verili tarayıcılarda yeni afişlerin görünmemesi hatası `syncCatalogue()` ile düzeltildi.
+

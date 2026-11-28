@@ -80,11 +80,11 @@ npm i -D playwright   # Chromium yüklü değilse: npx playwright install chromi
 node tests/e2e.js  "$PWD" /tmp/shots
 node tests/e2e2.js "$PWD" /tmp/shots
 node tests/e2e3.js "$PWD" /tmp/shots
-node tests/e2e4.js "$PWD" /tmp/shots <png-klasörü>
+node tests/e2e4.js "$PWD" /tmp/shots "$PWD/tests/fixtures"
 node tests/e2e5.js "$PWD" /tmp/shots
 node tests/e2e6.js "$PWD" /tmp/shots
 node tests/e2e7.js "$PWD" /tmp/shots   # telefon görüntüleyicisi gibi korumalı çerçevede
 node tests/e2e8.js "$PWD"              # eski kayıtlı veri yeni afişlerle güncelleniyor mu
 ```
 
-`e2e4.js` için klasörde `dish.png` ve `logo.png` bulunmalıdır. Her test sorunsuz geçince `OK` yazar.
+Her test sorunsuz geçince `OK` yazar.
